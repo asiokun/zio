@@ -28,6 +28,19 @@ private[zio] abstract class DefaultExecutors {
   final def makeDefault(autoBlocking: Boolean): zio.Executor =
     new ZScheduler(autoBlocking)
 
+  /**
+   * Creates a new `Executor` backed by the NIO Least-Loaded (LL) scheduler.
+   *
+   * Instead of work-stealing, each worker thread has its own dedicated queue.
+   * Submitted tasks are dispatched to the worker that currently has the fewest
+   * pending tasks, reducing contention under high concurrency.
+   *
+   * @see
+   *   [[https://nurmohammed840.github.io/posts/announcing-nio/]]
+   */
+  final def makeNIO(): zio.Executor =
+    new NIOScheduler()
+
   final def fromThreadPoolExecutor(
     es: ThreadPoolExecutor
   ): zio.Executor =
